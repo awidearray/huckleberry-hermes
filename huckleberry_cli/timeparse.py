@@ -33,7 +33,13 @@ _MILLIS_THRESHOLD = 100_000_000_000  # values at/above this are treated as milli
 
 
 def _duration_seconds(text: str) -> float:
-    """Sum every duration token in ``text``. Raises if no token is present."""
+    """Sum every duration token in ``text``, rejecting any leftover text.
+
+    The unit is a single letter, so a spelled-out unit would otherwise match on its
+    first letter and silently drop the rest ("2 months" -> 2 minutes). We require the
+    whole string (after removing tokens) to be blank, turning ambiguous phrasings into a
+    clean error instead of a plausible-but-wrong time.
+    """
     total = 0.0
     matched = False
     for match in _DURATION_TOKEN.finditer(text):
@@ -41,6 +47,10 @@ def _duration_seconds(text: str) -> float:
         total += float(match.group("value")) * _UNIT_SECONDS[match.group("unit").lower()]
     if not matched:
         raise ValueError(f"no duration found in {text!r}")
+    if _DURATION_TOKEN.sub(" ", text).strip():
+        raise ValueError(
+            f"ambiguous duration {text!r}; use compact units like '90m', '1h30m', '2d', '1.5h'"
+        )
     return total
 
 

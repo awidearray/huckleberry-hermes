@@ -61,7 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # summary + logs
     add_range(sub.add_parser("summary", help="Aggregated summary for a range."))
-    for name in ("sleep-log", "feed-log", "diaper-log", "pump-log", "activity-log"):
+    for name in ("sleep-log", "feed-log", "diaper-log", "pump-log", "activity-log", "health-log"):
         add_range(sub.add_parser(name, help=f"List {name.split('-')[0]} events in a range."))
 
     # live sleep timer
@@ -178,7 +178,7 @@ async def _dispatch(client: HuckleberryClient, args: argparse.Namespace):
     if cmd == "summary":
         start, end = parse_range(args.range, tz, start=args.start, end=args.end, now=now)
         return await client.summary(start, end)
-    if cmd in {"sleep-log", "feed-log", "diaper-log", "pump-log", "activity-log"}:
+    if cmd in {"sleep-log", "feed-log", "diaper-log", "pump-log", "activity-log", "health-log"}:
         start, end = parse_range(args.range, tz, start=args.start, end=args.end, now=now)
         method = {
             "sleep-log": client.sleep_log,
@@ -186,6 +186,7 @@ async def _dispatch(client: HuckleberryClient, args: argparse.Namespace):
             "diaper-log": client.diaper_log,
             "pump-log": client.pump_log,
             "activity-log": client.activity_log,
+            "health-log": client.health_log,
         }[cmd]
         return await method(start, end)
 

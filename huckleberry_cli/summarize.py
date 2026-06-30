@@ -116,6 +116,25 @@ def summarize_activities(intervals: list) -> dict:
     }
 
 
+def summarize_health(entries: list, tz: ZoneInfo) -> dict:
+    """Count medication/temperature entries and surface the highest temperature."""
+    medications = []
+    temperatures = []
+    for item in entries:
+        if item.mode == "medication":
+            medications.append({"medication": item.medication_name, "amount": item.amount, "units": item.units})
+        elif item.mode == "temperature":
+            temperatures.append({"temperature": item.amount, "units": item.units, "at": epoch_to_local_iso(item.start, tz)})
+    highest = max(temperatures, key=lambda t: (t["temperature"] is not None, t["temperature"] or 0), default=None)
+    return {
+        "medications": medications,
+        "medication_count": len(medications),
+        "temperatures": temperatures,
+        "temperature_count": len(temperatures),
+        "highest_temperature": highest,
+    }
+
+
 def build_summary(
     *,
     start,
@@ -126,6 +145,7 @@ def build_summary(
     diapers: list,
     pump: list,
     activities: list,
+    health: list | None = None,
     latest_growth=None,
 ) -> dict:
     """Assemble the full summary payload, including a one-line headline for chat replies."""
@@ -152,6 +172,13 @@ def build_summary(
     if pump_s["count"]:
         headline += f" Pumped: {pump_s['total']}."
 
+    health_s = summarize_health(health or [], tz)
+    if health_s["highest_temperature"] is not None:
+        temp = health_s["highest_temperature"]
+        headline += f" Highest temp: {temp['temperature']}°{temp['units']}."
+    if health_s["medication_count"]:
+        headline += f" Meds: {health_s['medication_count']}."
+
     growth = None
     if latest_growth is not None:
         growth = {
@@ -172,5 +199,6 @@ def build_summary(
         "diapers": diaper_s,
         "pump": pump_s,
         "activities": activity_s,
+        "health": health_s,
         "latest_growth": growth,
     }

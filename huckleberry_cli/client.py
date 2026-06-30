@@ -377,6 +377,7 @@ class HuckleberryClient:
         diapers = await self.api.list_diaper_intervals(self.child_uid, start, end)
         pump = await self.api.list_pump_intervals(self.child_uid, start, end)
         activities = await self.api.list_activity_intervals(self.child_uid, start, end)
+        health = await self.api.list_health_entries(self.child_uid, start, end)
         latest = await self.api.get_latest_growth(self.child_uid)
         return summarize.build_summary(
             start=start,
@@ -387,6 +388,7 @@ class HuckleberryClient:
             diapers=diapers,
             pump=pump,
             activities=activities,
+            health=health,
             latest_growth=latest,
         )
 
@@ -409,6 +411,10 @@ class HuckleberryClient:
     async def activity_log(self, start: datetime, end: datetime) -> list[dict]:
         items = await self.api.list_activity_intervals(self.child_uid, start, end)
         return [render.activity_event(i, self.tz) for i in items]
+
+    async def health_log(self, start: datetime, end: datetime) -> list[dict]:
+        items = await self.api.list_health_entries(self.child_uid, start, end)
+        return [render.health_event(i, self.tz) for i in items]
 
     async def growth_latest(self) -> dict | None:
         latest = await self.api.get_latest_growth(self.child_uid)

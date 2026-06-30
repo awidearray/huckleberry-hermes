@@ -37,7 +37,11 @@ Use this skill whenever the user reports or asks about baby care, e.g.:
 - "He slept from 1 to 3pm" / "she napped 45 minutes" → log a completed sleep.
 - "Start/stop the sleep timer" → drive the live timer.
 - "Changed a wet diaper" → log a diaper.
-- "How much did she sleep today?" / "how many ounces so far?" → read and summarize.
+- "He went pee on the potty" → log a potty event (not a diaper).
+- "Gave her Tylenol" / "her temp was 100.4" → these are recorded in Huckleberry's health
+  section; you can *read* them back (`health-log`) but the library has no API to log them.
+- "How much did she sleep today?" / "how many ounces so far?" / "did she have a fever today?"
+  → read and summarize.
 
 If the user has more than one child, figure out which child they mean and pass
 `--child "<name>"`; if it's unclear, ask.
@@ -53,6 +57,9 @@ JSON object**; parse it. Success is `{"ok": true, ...}`, failure is `{"ok": fals
 | Current live timers | `hb status` |
 | Day summary | `hb summary --range today` |
 | Sleep/feed/diaper history | `hb sleep-log --range today` (also `feed-log`, `diaper-log`, `pump-log`, `activity-log`) |
+| Health history (temp/meds) | `hb health-log --range today` |
+| Latest growth | `hb growth-latest` |
+| Solids food catalog | `hb foods-curated` · `hb foods-custom [--include-archived]` · `hb add-food --name "Avocado"` |
 | Live sleep timer | `hb sleep start|pause|resume|cancel|complete` |
 | Live nursing timer | `hb nursing start|pause|resume|switch|cancel|complete [--side left|right]` |
 | Log past sleep | `hb log-sleep --start "13:00" --end "15:00"` |
@@ -61,6 +68,7 @@ JSON object**; parse it. Success is `{"ok": true, ...}`, failure is `{"ok": fals
 | Log pumping | `hb log-pump --total 90 --minutes 15 --units ml --at now` |
 | Log solids | `hb log-solids --foods "banana,oatmeal" --reaction LOVED --at now` |
 | Log diaper | `hb log-diaper --mode both --pee medium --poo big --color yellow --at now` |
+| Log potty | `hb log-potty --mode pee --how wentPotty --at now` |
 | Log growth | `hb log-growth --weight 5.2 --units metric --at now` |
 | Log activity | `hb log-activity --mode tummyTime --minutes 20 --start now` |
 
@@ -68,10 +76,11 @@ JSON object**; parse it. Success is `{"ok": true, ...}`, failure is `{"ok": fals
 `in 20m`, `9:30am`, `13:00`, an ISO timestamp (`2026-06-30T13:00`), or a unix epoch.
 
 **Choices:** bottle `--type` ∈ {Breast Milk, Formula, Tube Feeding, Cow Milk, Goat Milk, Soy Milk,
-Other}; `--units` ∈ {ml, oz}; diaper `--mode` ∈ {pee, poo, both, dry}; amounts ∈ {little, medium,
-big}; `--color` ∈ {yellow, brown, black, green, red, gray}; growth `--units` ∈ {metric, imperial};
-activity `--mode` ∈ {bath, tummyTime, storyTime, screenTime, skinToSkin, outdoorPlay, indoorPlay,
-brushTeeth}.
+Other}; `--units` ∈ {ml, oz}; diaper/potty `--mode` ∈ {pee, poo, both, dry}; potty `--how` ∈
+{satButDry, wentPotty, accident}; amounts ∈ {little, medium, big}; `--color` ∈ {yellow, brown,
+black, green, red, gray}; `--consistency` ∈ {solid, loose, runny, mucousy, hard, pebbles, diarrhea};
+solids `--reaction` ∈ {LOVED, MEH, HATED, ALLERGIC}; growth `--units` ∈ {metric, imperial}; activity
+`--mode` ∈ {bath, tummyTime, storyTime, screenTime, skinToSkin, outdoorPlay, indoorPlay, brushTeeth}.
 
 ## Procedure
 
@@ -93,6 +102,10 @@ brushTeeth}.
   app). To record a nap that already finished, use `hb log-sleep --start … --end …`. Don't start a
   timer when the user is reporting something in the past.
 - **`both` diaper** means wet *and* dirty — use `--mode both`, not two calls.
+- **Potty vs. diaper.** If the child used a potty/toilet, use `hb log-potty` (it has `--how`
+  satButDry|wentPotty|accident), not `hb log-diaper`.
+- **Temperature/medication are read-only.** You can answer "did she have a fever?" via
+  `hb health-log`, but there's no command to log a temperature or medication.
 - **Units matter.** Ask or infer ml vs oz; the user saying "four ounces" → `--amount 4 --units oz`.
 - **Multiple children.** If `hb children` shows more than one, every child-scoped command needs
   `--child "<name>"` or it returns an "ambiguous child" error.

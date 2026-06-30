@@ -23,11 +23,15 @@ uv venv --python 3.14 "$HB_HOME/venv"
 say "Installing the hb CLI and py-huckleberry-api…"
 uv pip install --python "$HB_HOME/venv/bin/python" "$REPO_DIR"
 
-# 3. Install the Hermes skill.
+# 3. Install the Hermes skill, baking the resolved HB_HOME into the installed launcher
+#    so it finds the venv even when Hermes runs it with HB_HOME unset.
 say "Installing the Hermes skill into $SKILLS_DIR/huckleberry…"
 mkdir -p "$SKILLS_DIR"
 rm -rf "$SKILLS_DIR/huckleberry"
 cp -R "$REPO_DIR/hermes-skill/huckleberry" "$SKILLS_DIR/huckleberry"
+sed -i.bak "s#\${HB_HOME:-\$HOME/.huckleberry-hermes}#\${HB_HOME:-$HB_HOME}#" \
+  "$SKILLS_DIR/huckleberry/scripts/hb"
+rm -f "$SKILLS_DIR/huckleberry/scripts/hb.bak"
 chmod +x "$SKILLS_DIR/huckleberry/scripts/hb"
 
 # 4. Smoke check: the CLI runs and emits its help.

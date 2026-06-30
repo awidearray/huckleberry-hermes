@@ -159,3 +159,20 @@ def growth_event(item, tz: ZoneInfo) -> dict:
         "head": item.head,
         "head_units": item.headUnits,
     }
+
+
+def health_event(item, tz: ZoneInfo) -> dict:
+    """Render a health entry (the growth | medication | temperature union)."""
+    when = epoch_to_local_iso(item.start, tz)
+    if item.mode == "temperature":
+        return {"type": "temperature", "start": when, "temperature": item.amount, "units": item.units}
+    if item.mode == "medication":
+        return {
+            "type": "medication",
+            "start": when,
+            "medication": item.medication_name,
+            "amount": item.amount,
+            "units": item.units,
+            "notes": item.notes,
+        }
+    return growth_event(item, tz)

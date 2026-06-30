@@ -110,7 +110,8 @@ With the env vars exported, the `hb` command works on its own. Output is always 
 **Discovery / status:** `children`, `whoami`, `status`
 
 **Read / summarize** (all accept `--range today|yesterday|24h|48h|72h|7d|14d|30d` or `--start/--end`):
-`summary`, `sleep-log`, `feed-log`, `diaper-log`, `pump-log`, `activity-log`, `growth-latest`
+`summary`, `sleep-log`, `feed-log`, `diaper-log`, `pump-log`, `activity-log`, `health-log`
+(temperature/medication), `growth-latest`, `foods-curated`, `foods-custom`, `add-food`
 
 **Live timers:**
 `sleep {start|pause|resume|cancel|complete}`,
@@ -126,7 +127,7 @@ With the env vars exported, the `hb` command works on its own. Output is always 
 | `log-pump` | `--total \| --left --right` `[--minutes] [--units] [--at] [--notes]` |
 | `log-solids` | `--foods a,b,c [--reaction] [--at] [--notes]` |
 | `log-diaper` | `--mode pee\|poo\|both\|dry [--pee] [--poo] [--color] [--consistency] [--rash] [--at] [--notes]` |
-| `log-potty` | `--mode --how satButDry\|wentPotty\|accident [...] [--at]` |
+| `log-potty` | `--mode pee\|poo\|both\|dry --how satButDry\|wentPotty\|accident [--pee] [--poo] [--color] [--consistency] [--at] [--notes]` |
 | `log-growth` | `[--weight] [--height] [--head] [--units metric\|imperial] [--at]` |
 | `log-activity` | `--mode --start [--minutes] [--notes]` |
 
@@ -137,8 +138,12 @@ With the env vars exported, the `hb` command works on its own. Output is always 
 
 ## Testing
 
+The runtime install (`install.sh`) does not include test dependencies. To run the suite, install
+the `test` extra into a Python 3.14 environment from the repo:
+
 ```bash
-~/.huckleberry-hermes/venv/bin/python -m pytest        # or: uv run --python 3.14 pytest
+uv run --python 3.14 --extra test pytest        # from the repo root
+# or, in any venv:  pip install -e '.[test]' && pytest
 ```
 
 The tests are offline (no network/credentials): they cover time parsing, summarization and

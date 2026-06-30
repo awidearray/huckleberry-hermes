@@ -7,7 +7,8 @@ HB_HOME="${HB_HOME:-$HOME/.huckleberry-hermes}"
 HB_BIN="$HB_HOME/venv/bin/hb"
 
 if [[ ! -x "$HB_BIN" ]]; then
-  printf '%s\n' '{"ok": false, "error": "hb CLI not installed; run install.sh from the huckleberry-hermes repo", "error_type": "NotInstalled"}' >&2
+  # Emit on stdout so it matches the CLI's JSON contract (the agent parses stdout).
+  printf '%s\n' '{"ok": false, "error": "hb CLI not installed; run install.sh from the huckleberry-hermes repo", "error_type": "NotInstalled"}'
   exit 127
 fi
 

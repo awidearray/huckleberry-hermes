@@ -9,9 +9,11 @@ from huckleberry_api.firebase_types import (
     FirebaseBreastFeedIntervalData,
     FirebaseDiaperData,
     FirebaseGrowthData,
+    FirebaseMedicationData,
     FirebasePumpIntervalData,
     FirebaseSleepIntervalData,
     FirebaseSolidsFeedIntervalData,
+    FirebaseTemperatureData,
     SolidsFoodEntry,
 )
 
@@ -113,6 +115,26 @@ def test_activity_summary():
     assert a["total_seconds"] == 1800
 
 
+def test_health_summary_and_render():
+    entries = [
+        FirebaseTemperatureData(mode="temperature", start=T, offset=420, amount=100.4, units="F"),
+        FirebaseTemperatureData(mode="temperature", start=T + 100, offset=420, amount=99.1, units="F"),
+        FirebaseMedicationData(mode="medication", start=T, offset=420, medication_name="Tylenol", amount=2.5, units="ml"),
+    ]
+    h = summarize.summarize_health(entries, TZ)
+    assert h["temperature_count"] == 2
+    assert h["medication_count"] == 1
+    assert h["highest_temperature"]["temperature"] == 100.4
+
+    temp_ev = render.health_event(entries[0], TZ)
+    assert temp_ev["type"] == "temperature" and temp_ev["temperature"] == 100.4
+    med_ev = render.health_event(entries[2], TZ)
+    assert med_ev["type"] == "medication" and med_ev["medication"] == "Tylenol"
+    # growth flows through health_event too
+    growth = FirebaseGrowthData(mode="growth", start=T, offset=420, weight=5.2, weightUnits="kg")
+    assert render.health_event(growth, TZ)["type"] == "growth"
+
+
 def test_build_summary_headline():
     start = datetime(2026, 6, 30, 0, 0, tzinfo=TZ)
     end = datetime(2026, 6, 30, 14, 30, tzinfo=TZ)
@@ -125,11 +147,14 @@ def test_build_summary_headline():
         diapers=[FirebaseDiaperData(mode="both", start=T, offset=420)],
         pump=[],
         activities=[],
+        health=[FirebaseTemperatureData(mode="temperature", start=T, offset=420, amount=100.4, units="F")],
         latest_growth=FirebaseGrowthData(mode="growth", start=T, offset=420, weight=5.2, weightUnits="kg"),
     )
     assert "Sleep: 1h" in out["headline"]
     assert "1 bottle(s)" in out["headline"]
     assert "1 wet, 1 dirty" in out["headline"]
+    assert "Highest temp: 100.4°F" in out["headline"]
+    assert out["health"]["temperature_count"] == 1
     assert out["latest_growth"]["weight"] == 5.2
     assert out["range"]["start"].startswith("2026-06-30T00:00")
 

@@ -74,6 +74,19 @@ def test_unrecognized_raises():
         parse_instant("sometime nextish", TZ, NOW)
 
 
+@pytest.mark.parametrize("text", ["2 months ago", "1 month ago", "3 min ago", "5 days ish ago"])
+def test_spelled_out_units_rejected_not_misparsed(text):
+    # Regression: "2 months ago" must NOT silently become "2 minutes ago".
+    with pytest.raises(ValueError):
+        parse_instant(text, TZ, NOW)
+
+
+def test_compact_forms_still_accepted_after_guard():
+    assert parse_instant("-1h30m", TZ, NOW) == NOW - timedelta(hours=1, minutes=30)
+    assert parse_instant("in 45s", TZ, NOW) == NOW + timedelta(seconds=45)
+    assert parse_instant("-1.5h", TZ, NOW) == NOW - timedelta(hours=1, minutes=30)
+
+
 def test_range_today():
     start, end = parse_range("today", TZ, now=NOW)
     assert start == datetime(2026, 6, 30, 0, 0, tzinfo=TZ)
