@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Launcher: run the Huckleberry CLI from its dedicated venv, passing the env through.
+# Hermes injects HUCKLEBERRY_* into this process; exec inherits them.
+set -euo pipefail
+
+HB_HOME="${HB_HOME:-$HOME/.huckleberry-hermes}"
+HB_BIN="$HB_HOME/venv/bin/hb"
+
+if [[ ! -x "$HB_BIN" ]]; then
+  printf '%s\n' '{"ok": false, "error": "hb CLI not installed; run install.sh from the huckleberry-hermes repo", "error_type": "NotInstalled"}' >&2
+  exit 127
+fi
+
+exec "$HB_BIN" "$@"

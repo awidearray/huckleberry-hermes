@@ -1,0 +1,16 @@
+# Secrets — never commit real credentials
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.venv*/
+v43/
+
+# Test / tooling
+.pytest_cache/
+.ruff_cache/
